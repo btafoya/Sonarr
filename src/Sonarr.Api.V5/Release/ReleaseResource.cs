@@ -1,6 +1,7 @@
 using NzbDrone.Core.DecisionEngine;
 using NzbDrone.Core.Languages;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Subtitles;
 using NzbDrone.Core.Tv;
 using Sonarr.Api.V5.CustomFormats;
 using Sonarr.Api.V5.Series;
@@ -27,6 +28,9 @@ public class ReleaseResource : RestResource
     public List<CustomFormatResource>? CustomFormats { get; set; }
     public int CustomFormatScore { get; set; }
     public AlternateTitleResource? SceneMapping { get; set; }
+
+    // OpenSubtitles match for this release name; only set for interactive episode/season search
+    public CaptionMatch? Captions { get; set; }
 }
 
 public static class ReleaseResourceMapper

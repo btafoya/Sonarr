@@ -21,8 +21,8 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
         private readonly IDiskProvider _diskProvider;
         private readonly Logger _logger;
 
-        public const int MINIMUM_MEDIA_INFO_SCHEMA_REVISION = 14;
-        public const int CURRENT_MEDIA_INFO_SCHEMA_REVISION = 14;
+        public const int MINIMUM_MEDIA_INFO_SCHEMA_REVISION = 15;
+        public const int CURRENT_MEDIA_INFO_SCHEMA_REVISION = 15;
 
         private static readonly string[] ValidHdrColourPrimaries = { "bt2020" };
         private static readonly string[] HlgTransferFunctions = { "arib-std-b67" };
@@ -147,6 +147,9 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
                         return  model;
                     })
                     .ToList();
+
+                mediaInfoModel.UntaggedSubtitleStreams = analysis.SubtitleStreams?.Count(stream => stream.Language.IsNullOrWhiteSpace()) ?? 0;
+                mediaInfoModel.VideoClosedCaptions = HasClosedCaptions(analysis.Json, primaryVideoStream?.Index);
 
                 mediaInfoModel.SchemaRevision = CURRENT_MEDIA_INFO_SCHEMA_REVISION;
 
@@ -290,6 +293,20 @@ namespace NzbDrone.Core.MediaFiles.MediaInfo
             }
 
             return HdrFormat.None;
+        }
+
+        // ffprobe reports EIA-608/708 captions as "closed_captions": 1 on the video stream
+        public static bool HasClosedCaptions(string ffprobeJson, int? videoStreamIndex)
+        {
+            if (ffprobeJson.IsNullOrWhiteSpace() || !videoStreamIndex.HasValue)
+            {
+                return false;
+            }
+
+            var streams = JsonNode.Parse(ffprobeJson)?["streams"]?.AsArray();
+            var stream = streams?.FirstOrDefault(s => s?["index"]?.GetValue<int>() == videoStreamIndex.Value);
+
+            return stream?["closed_captions"]?.GetValue<int>() == 1;
         }
 
         private static bool TryGetSideData(IReadOnlyList<IReadOnlyDictionary<string, JsonNode>> list, string name, out IReadOnlyDictionary<string, JsonNode> result)

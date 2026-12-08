@@ -78,6 +78,12 @@ function buildSections(): SectionEntry[] {
       summary: translate('MetadataSourceSettingsSeriesSummary'),
     },
     {
+      to: '/settings/captions',
+      iconName: icons.ALTERNATE_TITLES,
+      title: translate('Captions'),
+      summary: translate('CaptionsSettingsSummary'),
+    },
+    {
       to: '/settings/tags',
       iconName: icons.TAGS,
       title: translate('Tags'),

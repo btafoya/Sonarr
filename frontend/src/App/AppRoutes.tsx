@@ -10,6 +10,7 @@ import CalendarPage from 'Calendar/CalendarPage';
 import NotFound from 'Components/NotFound';
 import SeriesDetailsPage from 'Series/Details/SeriesDetailsPage';
 import SeriesIndex from 'Series/Index/SeriesIndex';
+import CaptionsSettings from 'Settings/Captions/CaptionsSettings';
 import CustomFormatSettingsPage from 'Settings/CustomFormats/CustomFormatSettingsPage';
 import DownloadClientSettings from 'Settings/DownloadClients/DownloadClientSettings';
 import GeneralSettings from 'Settings/General/GeneralSettings';
@@ -134,6 +135,8 @@ export function appRouteElements() {
         path="/settings/metadatasource"
         element={<MetadataSourceSettings />}
       />
+
+      <Route path="/settings/captions" element={<CaptionsSettings />} />
 
       <Route path="/settings/tags" element={<TagSettings />} />
 

@@ -7,12 +7,22 @@ import formatBitrate from 'Utilities/Number/formatBitrate';
 import getEntries from 'Utilities/Object/getEntries';
 import translate from 'Utilities/String/translate';
 
-function MediaInfo(props: MediaInfoProps) {
+function MediaInfo({ hearingImpairedSubtitles, ...props }: MediaInfoProps) {
   const getLanguageName = useLanguageName();
 
   return (
     <DescriptionList>
       {getEntries(props).map(([key, value]) => {
+        if (key === 'closedCaptions') {
+          return (
+            <DescriptionListItem
+              key={key}
+              title={translate('ClosedCaptions')}
+              data={value ? translate('Yes') : translate('No')}
+            />
+          );
+        }
+
         if (!value) {
           return null;
         }

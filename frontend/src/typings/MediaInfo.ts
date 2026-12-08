@@ -10,6 +10,8 @@ interface MediaInfo {
   scanType: string;
   audioStreams: MediaAudioStream[];
   subtitleStreams: MediaSubtitleStream[];
+  closedCaptions: boolean;
+  hearingImpairedSubtitles: boolean;
 }
 
 interface MediaStream {

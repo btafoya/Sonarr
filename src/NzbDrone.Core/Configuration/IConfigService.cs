@@ -59,6 +59,9 @@ namespace NzbDrone.Core.Configuration
         int MaximumSize { get; set; }
         int MinimumAge { get; set; }
 
+        // Captions
+        string OpenSubtitlesApiKey { get; set; }
+
         ListSyncLevelType ListSyncLevel { get; set; }
         int ListSyncTag { get; set; }
 

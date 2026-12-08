@@ -1,6 +1,8 @@
 import React from 'react';
+import Label from 'Components/Label';
 import getMediaLanguageNames from 'Language/getMediaLanguageNames';
 import useLanguageName from 'Language/useLanguageName';
+import translate from 'Utilities/String/translate';
 import { useEpisodeFile } from './EpisodeFileProvider';
 
 function formatLanguages(
@@ -28,6 +30,7 @@ function formatLanguages(
 export type MediaInfoType =
   | 'audio'
   | 'audioLanguages'
+  | 'closedCaptions'
   | 'subtitles'
   | 'video'
   | 'videoDynamicRangeType';
@@ -50,6 +53,8 @@ function MediaInfo({ episodeFileId, type }: MediaInfoProps) {
     subtitleStreams = [],
     videoCodec,
     videoDynamicRangeType,
+    closedCaptions,
+    hearingImpairedSubtitles,
   } = episodeFile.mediaInfo;
 
   if (type === 'audio') {
@@ -83,6 +88,12 @@ function MediaInfo({ episodeFileId, type }: MediaInfoProps) {
       subtitleStreams.map(({ language }) => language),
       getLanguageName
     );
+  }
+
+  if (type === 'closedCaptions') {
+    return closedCaptions || hearingImpairedSubtitles ? (
+      <Label title={translate('ClosedCaptions')}>CC</Label>
+    ) : null;
   }
 
   if (type === 'video') {
