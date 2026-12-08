@@ -57,6 +57,17 @@ export interface Release extends ModelBase {
   customFormats: CustomFormat[];
   customFormatScore: number;
   sceneMapping?: AlternateTitle;
+  captions?: ReleaseCaptions;
+}
+
+export interface ReleaseCaptions {
+  match: 'exact' | 'close' | 'group' | 'none';
+  subtitle?: string;
+  hearingImpaired: boolean;
+  downloadCount: number;
+  available: number;
+  episodesWithSubtitles: number;
+  episodeCount: number;
 }
 
 export interface ParsedInfo {

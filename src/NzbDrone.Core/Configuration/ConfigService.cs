@@ -129,6 +129,13 @@ namespace NzbDrone.Core.Configuration
             set { SetValue("MinimumAge", value); }
         }
 
+        public string OpenSubtitlesApiKey
+        {
+            get { return GetValue("OpenSubtitlesApiKey", ""); }
+
+            set { SetValue("OpenSubtitlesApiKey", value); }
+        }
+
         public ProperDownloadTypes DownloadPropersAndRepacks
         {
             get { return GetValueEnum("DownloadPropersAndRepacks", ProperDownloadTypes.PreferAndUpgrade); }

@@ -12,6 +12,7 @@ import formatAge from 'Utilities/Number/formatAge';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import Peers from './Peers';
+import ReleaseCaptions from './ReleaseCaptions';
 import ReleaseSceneIndicator from './ReleaseSceneIndicator';
 import ReleaseStatusIcons from './ReleaseStatusIcons';
 import ReleaseTitle from './ReleaseTitle';
@@ -36,6 +37,7 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
     mappedAbsoluteEpisodeNumbers,
     mappedEpisodeInfo,
     episodeRequested,
+    captions,
     actions,
   } = props;
 
@@ -107,6 +109,8 @@ function InteractiveSearchReleaseRow(props: InteractiveSearchReleaseRowProps) {
             history={history}
             release={release}
           />
+
+          <ReleaseCaptions captions={captions} />
         </div>
       </div>
 

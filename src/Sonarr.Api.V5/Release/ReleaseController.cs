@@ -15,6 +15,7 @@ using NzbDrone.Core.IndexerSearch;
 using NzbDrone.Core.Parser;
 using NzbDrone.Core.Parser.Model;
 using NzbDrone.Core.Profiles.Qualities;
+using NzbDrone.Core.Subtitles;
 using NzbDrone.Core.Tv;
 using NzbDrone.Core.Validation;
 using Sonarr.Http;
@@ -35,6 +36,7 @@ public class ReleaseController : RestController<ReleaseResource>
     private readonly IEpisodeService _episodeService;
     private readonly IParsingService _parsingService;
     private readonly IHistoryService _historyService;
+    private readonly ICaptionLookupService _captionLookupService;
     private readonly Logger _logger;
 
     private readonly QualityProfile _qualityProfile;
@@ -49,6 +51,7 @@ public class ReleaseController : RestController<ReleaseResource>
                          IEpisodeService episodeService,
                          IParsingService parsingService,
                          IHistoryService historyService,
+                         ICaptionLookupService captionLookupService,
                          ICacheManager cacheManager,
                          IQualityProfileService qualityProfileService,
                          Logger logger)
@@ -62,6 +65,7 @@ public class ReleaseController : RestController<ReleaseResource>
         _episodeService = episodeService;
         _parsingService = parsingService;
         _historyService = historyService;
+        _captionLookupService = captionLookupService;
         _logger = logger;
 
         _qualityProfile = qualityProfileService.GetDefaultProfile(string.Empty);
@@ -217,7 +221,7 @@ public class ReleaseController : RestController<ReleaseResource>
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
             var history = _historyService.FindByEpisodeId(episodeId);
 
-            return MapDecisions(prioritizedDecisions, history);
+            return AddCaptions(prioritizedDecisions, MapDecisions(prioritizedDecisions, history));
         }
         catch (SearchFailedException ex)
         {
@@ -238,7 +242,7 @@ public class ReleaseController : RestController<ReleaseResource>
             var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
             var history = _historyService.GetBySeason(seriesId, seasonNumber, null);
 
-            return MapDecisions(prioritizedDecisions, history);
+            return AddCaptions(prioritizedDecisions, MapDecisions(prioritizedDecisions, history));
         }
         catch (SearchFailedException ex)
         {
@@ -258,6 +262,42 @@ public class ReleaseController : RestController<ReleaseResource>
         var prioritizedDecisions = _prioritizeDownloadDecision.PrioritizeDecisions(decisions);
 
         return MapDecisions(prioritizedDecisions, new List<EpisodeHistory>());
+    }
+
+    // Releases are mapped 1:1 in decision order, so index i of each list is the same release
+    private List<ReleaseResource> AddCaptions(List<DownloadDecision> decisions, List<ReleaseResource> releases)
+    {
+        for (var i = 0; i < decisions.Count; i++)
+        {
+            var remoteEpisode = decisions[i].RemoteEpisode;
+            var series = remoteEpisode.Series;
+
+            // Anime/daily numbering doesn't map reliably to OpenSubtitles season/episode numbers
+            if (series == null || series.SeriesType != SeriesTypes.Standard || remoteEpisode.Episodes.Count == 0)
+            {
+                continue;
+            }
+
+            var episodes = remoteEpisode.Episodes.Select(e => (e.SeasonNumber, e.EpisodeNumber)).ToHashSet();
+            var subtitles = new List<OpenSubtitle>();
+
+            foreach (var season in episodes.Select(e => e.SeasonNumber).Distinct())
+            {
+                // ponytail: English only; add a language setting if another language is wanted
+                var seasonSubtitles = _captionLookupService.GetSubtitles(series.TmdbId, series.ImdbId, season, "en");
+
+                if (seasonSubtitles == null)
+                {
+                    return releases;
+                }
+
+                subtitles.AddRange(seasonSubtitles);
+            }
+
+            releases[i].Captions = CaptionMatcher.Match(remoteEpisode.Release.Title, episodes, subtitles);
+        }
+
+        return releases;
     }
 
     private string GetCacheKey(ReleaseResource resource)

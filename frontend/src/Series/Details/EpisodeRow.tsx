@@ -239,6 +239,7 @@ function EpisodeRow({
           return (
             <TableRowCell key={name} className={styles.subtitles}>
               <MediaInfo type="subtitles" episodeFileId={episodeFileId} />
+              <MediaInfo type="closedCaptions" episodeFileId={episodeFileId} />
             </TableRowCell>
           );
         }

@@ -13,6 +13,7 @@ import formatAge from 'Utilities/Number/formatAge';
 import formatBytes from 'Utilities/Number/formatBytes';
 import formatCustomFormatScore from 'Utilities/Number/formatCustomFormatScore';
 import Peers from './Peers';
+import ReleaseCaptions from './ReleaseCaptions';
 import ReleaseSceneIndicator from './ReleaseSceneIndicator';
 import ReleaseStatusIcons from './ReleaseStatusIcons';
 import ReleaseTitle from './ReleaseTitle';
@@ -49,6 +50,7 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
     mappedAbsoluteEpisodeNumbers,
     mappedEpisodeInfo,
     episodeRequested,
+    captions,
     actions,
   } = props;
 
@@ -134,6 +136,8 @@ function InteractiveSearchCard(props: InteractiveSearchCardProps) {
             history={history}
             release={release}
           />
+
+          <ReleaseCaptions captions={captions} />
         </div>
 
         <div className={styles.group}>

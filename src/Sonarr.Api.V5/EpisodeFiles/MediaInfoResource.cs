@@ -16,6 +16,8 @@ namespace Sonarr.Api.V5.EpisodeFiles
         public string? ScanType { get; set; }
         public List<MediaInfoAudioStreamResource>? AudioStreams { get; set; }
         public List<MediaInfoSubtitleStreamResource>? SubtitleStreams { get; set; }
+        public bool ClosedCaptions { get; set; }
+        public bool HearingImpairedSubtitles { get; set; }
     }
 
     public static class MediaInfoResourceMapper
@@ -39,7 +41,9 @@ namespace Sonarr.Api.V5.EpisodeFiles
                 RunTime = FormatRuntime(model.RunTime),
                 ScanType = model.ScanType,
                 AudioStreams = model.AudioStreams?.Select(stream => stream.ToResource(sceneName)).ToList(),
-                SubtitleStreams = model.SubtitleStreams?.Select(stream => stream.ToResource()).ToList()
+                SubtitleStreams = model.SubtitleStreams?.Select(stream => stream.ToResource()).ToList(),
+                ClosedCaptions = model.VideoClosedCaptions,
+                HearingImpairedSubtitles = model.SubtitleStreams?.Any(s => s.HearingImpaired == true) ?? false
             };
         }
 
